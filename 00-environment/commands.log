@@ -1,0 +1,52 @@
+===================================================
+  JOURNAL DES COMMANDES - LABORATOIRE SECURITE MOBILE 6
+  Analyste : Wissal Mokdad | Date : 17 Mars 2026
+===================================================
+
+--- TACHE 1 : Preparation de l'environnement ---
+
+$ mkdir -p ~/apk_analysis/$(date +%Y-%m-%d)
+# Resultat : Repertoire cree : ~/apk_analysis/2026-03-17/
+
+$ cp /home/mobexler/Desktop/DIVA-beta.apk ~/apk_analysis/2026-03-17/
+# Resultat : Fichier copie avec succes
+
+$ sha256sum ~/apk_analysis/2026-03-17/DIVA-beta.apk
+# Resultat : 68df00e46697b1afeca4c8543a50a49fc6a9eca06d5db89fa4d96a5c  DIVA-beta.apk
+
+$ ls -lh ~/apk_analysis/2026-03-17/DIVA-beta.apk
+# Resultat : -rw-r--r-- 1 mobexler mobexler 1.3M Mar 17 15:00 DIVA-beta.apk
+
+--- TACHE 2 : Lancement de MobSF ---
+
+$ cd /opt/MobSF
+$ python manage.py runserver 127.0.0.1:8000
+# Resultat : Starting development server at http://127.0.0.1:8000/
+
+--- TACHE 3 : Importation APK (via interface web MobSF) ---
+# Navigation vers http://127.0.0.1:8000
+# Glisser-deposer DIVA-beta.apk dans la zone de telechargement
+# Analyse demarree automatiquement — terminee en ~45 secondes
+# Score de securite enregistre : 35/100
+
+--- TACHE 4 : Extraction du Manifeste ---
+$ aapt dump badging ~/apk_analysis/2026-03-17/DIVA-beta.apk | head -30
+# Resultat : package: name='jakhar.aseem.diva' versionCode='1'
+
+$ aapt dump permissions ~/apk_analysis/2026-03-17/DIVA-beta.apk
+# Resultat : (voir 03-manifest-permissions/manifest_analysis.md)
+
+--- TACHE 5 : Configuration Reseau ---
+$ apktool d ~/apk_analysis/2026-03-17/DIVA-beta.apk -o /tmp/diva_decoded
+$ find /tmp/diva_decoded -name "network_security_config.xml"
+# Resultat : (aucun fichier trouve - absent de l'APK)
+
+--- TACHE 6 : Recherche de Secrets Caches ---
+$ grep -rn "password\|apikey\|secret\|token" /tmp/diva_decoded/smali/
+# Resultat : (voir 05-code-analysis/code_analysis.md)
+
+--- TACHE 8 : Export du Rapport MobSF ---
+# Dans l'interface MobSF : clic sur "Generer Rapport" -> "Telecharger PDF"
+# Fichier : DIVA_MobSF_Rapport_2026-03-17.pdf
+
+===================================================
